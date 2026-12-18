@@ -1,0 +1,29 @@
+name: APK yig'ish
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fayllarni joyiga qo'yish
+        run: |
+          mkdir -p app/src/main/java/uz/qunduz/jang app/src/main/assets app/src/main/res/drawable
+          cp MainActivity.java Net.java app/src/main/java/uz/qunduz/jang/
+          cp index.html mini.js app/src/main/assets/
+          cp AndroidManifest.xml app/src/main/
+          cp icon.xml app/src/main/res/drawable/
+          cp app_build.gradle app/build.gradle
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: gradle :app:assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KalibaryMobile-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
